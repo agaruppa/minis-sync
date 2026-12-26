@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Монохромный силуэт крыши, корпуса здания, бейджа CRM и кленового листа -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M27,50 L54,34 L81,50 L78.5,54 L54,39.5 L29.5,54 Z M34,53 L54,41 L74,53 L74,55 C72.4,54.3 70.7,54 69,54 C62.9,54 58,58.9 58,65 C58,68.6 59.7,71.8 62.3,73.8 L34,73.8 Z M69,56 A9,9 0 1,0 69,74 A9,9 0 1,0 69,56 Z M69,59.5 A2.5,2.5 0 1,1 69,64.5 A2.5,2.5 0 1,1 69,59.5 Z M64,70 C64,67 66.2,65.2 69,65.2 C71.8,65.2 74,67 74,70 Z M54,21 L56,26 L60,25 L58,29 L61,31 L55.5,32 L54,36 L52.5,32 L47,31 L50,29 L48,25 L52,26 Z" />
+</vector>

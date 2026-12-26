@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Здание / объект (основной корпус) -->
+    <path
+        android:fillColor="#F2F6FA"
+        android:pathData="M33,49 L54,37 L75,49 L75,74 L33,74 Z" />
+
+    <!-- Правая грань для мягкого объёма -->
+    <path
+        android:fillColor="#DCE8F4"
+        android:pathData="M54,37 L75,49 L75,74 L54,74 Z" />
+
+    <!-- Выразительная линия кровли -->
+    <path
+        android:fillColor="#7CB9E8"
+        android:pathData="M27,50 L54,34 L81,50 L78.5,54 L54,39.5 L29.5,54 Z" />
+
+    <!-- Окна здания (левая сторона) -->
+    <path
+        android:fillColor="#1E3A5F"
+        android:pathData="M39,53 L45,53 L45,59 L39,59 Z M48,53 L54,53 L54,59 L48,59 Z M39,62 L45,62 L45,68 L39,68 Z" />
+
+    <!-- Бейдж клиента/CRM поверх правого нижнего угла -->
+    <path
+        android:fillColor="#0F1E33"
+        android:pathData="M69,64 m-12,0 a12,12 0 1,0 24,0 a12,12 0 1,0 -24,0" />
+    <path
+        android:fillColor="#7CB9E8"
+        android:pathData="M69,64 m-10,0 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 M69,64 m-8,0 a8,8 0 1,1 16,0 a8,8 0 1,1 -16,0" />
+    <!-- Силуэт человека внутри бейджа -->
+    <path
+        android:fillColor="#F2F6FA"
+        android:pathData="M69,58.5 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0 M63.5,69 C63.5,65.5 66,63.5 69,63.5 C72,63.5 74.5,65.5 74.5,69 Z" />
+
+    <!-- Фирменный акцент кленового листа сверху по центру -->
+    <path
+        android:fillColor="#E05A47"
+        android:pathData="M54,21 L56,26 L60,25 L58,29 L61,31 L55.5,32 L54,36 L52.5,32 L47,31 L50,29 L48,25 L52,26 Z" />
+</vector>
