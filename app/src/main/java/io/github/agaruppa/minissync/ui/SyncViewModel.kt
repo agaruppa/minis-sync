@@ -91,11 +91,16 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
         remoteName: String,
         folderUrlOrId: String,
         sharedWithMe: Boolean,
+        clientId: String = "",
+        clientSecret: String = "",
         onOpenBrowser: (String) -> Unit,
     ) {
         viewModelScope.launch {
             _ui.update { it.copy(oauthInProgress = true, statusBanner = "Открываю вход в Google Drive…") }
-            val authRes = engine.authorizeGoogleDrive { url ->
+            val authRes = engine.authorizeGoogleDrive(
+                clientId = clientId,
+                clientSecret = clientSecret,
+            ) { url ->
                 viewModelScope.launch(Dispatchers.Main) { onOpenBrowser(url) }
             }
             authRes.onSuccess { tokenJson ->
@@ -105,6 +110,8 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                         tokenJson = tokenJson,
                         folderUrlOrId = folderUrlOrId,
                         sharedWithMe = sharedWithMe,
+                        clientId = clientId,
+                        clientSecret = clientSecret,
                     )
                 }.onSuccess { entry ->
                     _ui.update {
@@ -118,6 +125,30 @@ class SyncViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }.onFailure { e ->
                 _ui.update { it.copy(oauthInProgress = false, statusBanner = "Ошибка входа: ${e.message}") }
+            }
+        }
+    }
+
+    fun importGoogleServiceAccountUri(
+        remoteName: String,
+        folderUrlOrId: String,
+        uri: Uri,
+    ) {
+        viewModelScope.launch {
+            runCatching {
+                val text = withContext(Dispatchers.IO) {
+                    app.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                        ?: error("Не удалось прочитать JSON-файл")
+                }
+                configManager.upsertGoogleDriveServiceAccount(
+                    name = remoteName,
+                    serviceAccountJson = text,
+                    folderUrlOrId = folderUrlOrId,
+                )
+            }.onSuccess { entry ->
+                _ui.update { it.copy(statusBanner = "Google Drive подключён по Service Account: ${entry.name}") }
+            }.onFailure { e ->
+                _ui.update { it.copy(statusBanner = "Ошибка Service Account: ${e.message}") }
             }
         }
     }

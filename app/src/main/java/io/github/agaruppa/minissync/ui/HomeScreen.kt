@@ -80,7 +80,8 @@ fun HomeScreen(
     onSaveTask: (SyncTask) -> Unit,
     onDeleteTask: (String) -> Unit,
     onPickLocalFolder: ((String) -> Unit) -> Unit,
-    onStartGoogleDriveSignIn: (String, String, Boolean) -> Unit,
+    onStartGoogleDriveSignIn: (name: String, folder: String, sharedWithMe: Boolean, clientId: String, clientSecret: String) -> Unit,
+    onPickServiceAccountJson: (name: String, folder: String) -> Unit,
     onCancelGoogleDriveSignIn: () -> Unit,
     onImportRcloneConfig: () -> Unit,
     onDeleteRemote: (String) -> Unit,
@@ -404,6 +405,8 @@ fun HomeScreen(
         var nameInput by remember { mutableStateOf("gdrive-crm") }
         var folderInput by remember { mutableStateOf("") }
         var sharedWithMe by remember { mutableStateOf(false) }
+        var clientIdInput by remember { mutableStateOf("") }
+        var clientSecretInput by remember { mutableStateOf("") }
 
         MinisBottomSheet(
             title = "Подключить Google Drive",
@@ -413,7 +416,7 @@ fun HomeScreen(
             },
         ) {
             Text(
-                text = "Откроется официальная страница входа Google. После подтверждения Minis Sync автоматически сохранит токен.",
+                text = "Если встроенный ключ rclone выдаёт 403 rate_limit_exceeded, укажите свой Client ID/Secret (Google Cloud → Desktop App) или выберите JSON сервисного аккаунта.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -429,8 +432,24 @@ fun HomeScreen(
             OutlinedTextField(
                 value = folderInput,
                 onValueChange = { folderInput = it },
-                label = { Text("Ссылка или ID расшаренной папки (опционально)") },
+                label = { Text("Ссылка или ID расшаренной папки") },
                 placeholder = { Text("https://drive.google.com/drive/folders/...") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            OutlinedTextField(
+                value = clientIdInput,
+                onValueChange = { clientIdInput = it },
+                label = { Text("Свой Client ID (опционально)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(
+                value = clientSecretInput,
+                onValueChange = { clientSecretInput = it },
+                label = { Text("Свой Client Secret (опционально)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -443,7 +462,7 @@ fun HomeScreen(
                 Text("Искать в «Доступные мне»", style = MaterialTheme.typography.bodyMedium)
                 Switch(checked = sharedWithMe, onCheckedChange = { sharedWithMe = it })
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
             if (ui.oauthInProgress) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -459,11 +478,27 @@ fun HomeScreen(
             } else {
                 Button(
                     onClick = {
-                        onStartGoogleDriveSignIn(nameInput.ifBlank { "gdrive" }, folderInput, sharedWithMe)
+                        onStartGoogleDriveSignIn(
+                            nameInput.ifBlank { "gdrive" },
+                            folderInput,
+                            sharedWithMe,
+                            clientIdInput,
+                            clientSecretInput,
+                        )
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("Войти через Google")
+                }
+                Spacer(Modifier.height(8.dp))
+                OutlinedButton(
+                    onClick = {
+                        showGoogleDriveSheet = false
+                        onPickServiceAccountJson(nameInput.ifBlank { "gdrive" }, folderInput)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Войти по Service Account JSON (без браузера)")
                 }
             }
         }

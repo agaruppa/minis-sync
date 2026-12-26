@@ -62,6 +62,8 @@ class RcloneEngine(
      * передаёт ссылку авторизации в [onAuthUrl] (чтобы открыть браузер) и возвращает JSON-токен.
      */
     suspend fun authorizeGoogleDrive(
+        clientId: String = "",
+        clientSecret: String = "",
         onAuthUrl: (String) -> Unit,
     ): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
@@ -70,10 +72,12 @@ class RcloneEngine(
 
             cancelActiveAuth()
 
-            val cmd = listOf(
-                bin.absolutePath,
-                "authorize",
-                "drive",
+            val cmd = mutableListOf(bin.absolutePath, "authorize", "drive")
+            if (clientId.isNotBlank() && clientSecret.isNotBlank()) {
+                cmd += clientId.trim()
+                cmd += clientSecret.trim()
+            }
+            cmd += listOf(
                 "--auth-no-open-browser",
                 "--config",
                 configManager.configFile.absolutePath,

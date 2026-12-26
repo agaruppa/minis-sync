@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
 
     private val vm: SyncViewModel by viewModels()
     private var pendingFolderCallback: ((String) -> Unit)? = null
+    private var pendingServiceAccountTarget: Pair<String, String>? = null
     private val biometricLocked = mutableStateOf(false)
     private val biometricInitDone = mutableStateOf(false)
     private val biometricError = mutableStateOf<String?>(null)
@@ -78,6 +79,12 @@ class MainActivity : ComponentActivity() {
 
     private val configImportPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.importRcloneConfigUri(uri)
+    }
+
+    private val serviceAccountPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val target = pendingServiceAccountTarget ?: return@registerForActivityResult
+        pendingServiceAccountTarget = null
+        if (uri != null) vm.importGoogleServiceAccountUri(target.first, target.second, uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -191,14 +198,18 @@ class MainActivity : ComponentActivity() {
                             pendingFolderCallback = cb
                             folderPicker.launch(null)
                         },
-                        onStartGoogleDriveSignIn = { name, folder, shared ->
-                            vm.startGoogleDriveSignIn(name, folder, shared) { url ->
+                        onStartGoogleDriveSignIn = { name, folder, shared, clientId, clientSecret ->
+                            vm.startGoogleDriveSignIn(name, folder, shared, clientId, clientSecret) { url ->
                                 runCatching {
                                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                                 }.onFailure {
                                     Toast.makeText(this@MainActivity, "Не удалось открыть браузер", Toast.LENGTH_SHORT).show()
                                 }
                             }
+                        },
+                        onPickServiceAccountJson = { name, folder ->
+                            pendingServiceAccountTarget = name to folder
+                            serviceAccountPicker.launch(arrayOf("application/json", "*/*"))
                         },
                         onCancelGoogleDriveSignIn = vm::cancelGoogleDriveSignIn,
                         onImportRcloneConfig = { configImportPicker.launch(arrayOf("*/*")) },

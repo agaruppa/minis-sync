@@ -30,6 +30,8 @@ class RcloneConfigManager(context: Context) {
         tokenJson: String,
         folderUrlOrId: String = "",
         sharedWithMe: Boolean = false,
+        clientId: String = "",
+        clientSecret: String = "",
     ): RemoteEntry = withContext(Dispatchers.IO) {
         synchronized(lock) {
             val cleanName = sanitizeRemoteName(name)
@@ -41,12 +43,44 @@ class RcloneConfigManager(context: Context) {
             val props = LinkedHashMap<String, String>()
             props["type"] = "drive"
             props["scope"] = "drive"
+            if (clientId.isNotBlank()) props["client_id"] = clientId.trim()
+            if (clientSecret.isNotBlank()) props["client_secret"] = clientSecret.trim()
             props["token"] = tokenJson.trim()
             if (folderId.isNotEmpty()) {
                 props["root_folder_id"] = folderId
             }
             if (sharedWithMe && folderId.isEmpty()) {
                 props["shared_with_me"] = "true"
+            }
+            sections[cleanName] = props
+            writeSectionsLocked(sections)
+            val fresh = parseRemotesLocked()
+            _remotes.value = fresh
+            fresh.first { it.name == cleanName }
+        }
+    }
+
+    suspend fun upsertGoogleDriveServiceAccount(
+        name: String,
+        serviceAccountJson: String,
+        folderUrlOrId: String = "",
+    ): RemoteEntry = withContext(Dispatchers.IO) {
+        synchronized(lock) {
+            val cleanName = sanitizeRemoteName(name)
+            require(cleanName.isNotEmpty()) { "Имя подключения обязательно" }
+            require(serviceAccountJson.trim().startsWith("{")) { "Некорректный JSON сервисного аккаунта" }
+
+            val saFile = File(configFile.parentFile, "sa_$cleanName.json")
+            saFile.writeText(serviceAccountJson.trim(), Charsets.UTF_8)
+
+            val folderId = extractDriveFolderId(folderUrlOrId)
+            val sections = readSectionsLocked()
+            val props = LinkedHashMap<String, String>()
+            props["type"] = "drive"
+            props["scope"] = "drive"
+            props["service_account_file"] = saFile.absolutePath
+            if (folderId.isNotEmpty()) {
+                props["root_folder_id"] = folderId
             }
             sections[cleanName] = props
             writeSectionsLocked(sections)
